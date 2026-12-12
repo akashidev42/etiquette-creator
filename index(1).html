@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Éditeur d’étiquette produit</title>
+<meta name="claude:search" content="Éditeur d’étiquette produit pour vêtements. On modifie le titre, la description, la taille entourée, la couleur, le prix et la signature, et l’aperçu se met à jour. Ressemble à un petit générateur de fiche prix ou d’étiquette de boutique.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700&family=Yellowtail&display=swap">
+<style>
+:root{
+  --bg:#f6f5f2; --panel:#ffffff; --ink:#1a1a18; --muted:#6b6a64; --line:#d9d7d0; --accent:#5b5a52;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --bg:#161614; --panel:#222220; --ink:#f0eee8; --muted:#a3a198; --line:#3a3935; --accent:#c9c7bd; }
+}
+:root[data-theme="dark"]{ --bg:#161614; --panel:#222220; --ink:#f0eee8; --muted:#a3a198; --line:#3a3935; --accent:#c9c7bd; }
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Archivo",system-ui,sans-serif;line-height:1.4}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 40px;display:grid;gap:24px;grid-template-columns:1fr}
+@media(min-width:800px){.wrap{grid-template-columns:340px 1fr;align-items:start}}
+h1{font-size:1.15rem;margin:0 0 14px;font-weight:700}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+label{display:block;font-size:.85rem;color:var(--muted);margin:12px 0 4px}
+input[type=text],textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+textarea{resize:vertical;min-height:60px}
+input:focus-visible,textarea:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sizes{display:flex;flex-wrap:wrap;gap:6px}
+.sizes button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer}
+.sizes button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.colors{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.colors label{margin:12px 0 4px}
+input[type=color]{width:100%;height:38px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:2px}
+.stage{display:flex;justify-content:center;overflow-x:auto}
+#card{width:100%;max-width:436px;min-height:766px;display:flex;flex-direction:column;align-items:center;text-align:center;font-family:"Archivo",system-ui,sans-serif}
+#card .top{padding:76px 30px 0;width:100%}
+#card h2{font-size:23px;letter-spacing:.04em;margin:0;font-weight:700;text-transform:uppercase}
+#card .desc{font-size:19px;margin:6px 0 0;font-weight:400;white-space:pre-line}
+#card h3{font-size:22px;letter-spacing:.06em;margin:42px 0 8px;font-weight:700;text-transform:uppercase}
+#card .row{display:flex;justify-content:center;align-items:center;gap:10px;font-size:20px;flex-wrap:wrap}
+#card .sz{min-width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid transparent;padding:0 4px}
+#card .sz.on{border-color:currentColor}
+#card .col{font-size:19px;text-transform:uppercase;letter-spacing:.03em}
+#card .band{width:100%;margin-top:52px;padding:6px 10px 8px;font-size:54px;letter-spacing:.03em;font-weight:500}
+#card .sig{font-family:"Yellowtail","Brush Script MT",cursive;font-size:42px;margin-top:auto;padding:0 0 70px;opacity:.85}
+#card .grow{flex:1}
+.hint{font-size:.8rem;color:var(--muted);margin:14px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="panel">
+    <h1>Modifier l’étiquette</h1>
+
+    <label for="f-title">Titre</label>
+    <input id="f-title" type="text" value="Pull Milano Italy">
+
+    <label for="f-desc">Description</label>
+    <textarea id="f-desc">Pull en Polyester simple avec écriture</textarea>
+
+    <label>Taille (entourée)</label>
+    <div class="sizes" id="sizes"></div>
+
+    <label for="f-sizes">Tailles proposées (séparées par une virgule)</label>
+    <input id="f-sizes" type="text" value="XS, S, M, L, XL">
+
+    <label for="f-color">Couleur du produit</label>
+    <input id="f-color" type="text" value="Gris et noir">
+
+    <label for="f-price">Prix</label>
+    <input id="f-price" type="text" value="25,00€">
+
+    <label for="f-sig">Signature</label>
+    <input id="f-sig" type="text" value="benoah56">
+
+    <div class="colors">
+      <div><label for="c-bg">Fond</label><input id="c-bg" type="color" value="#f4f3ef"></div>
+      <div><label for="c-band">Bandeau prix</label><input id="c-band" type="color" value="#68655d"></div>
+      <div><label for="c-ink">Texte</label><input id="c-ink" type="color" value="#1a1a18"></div>
+    </div>
+    <p class="hint">Pour enregistrer l’étiquette, faites une capture d’écran de l’aperçu.</p>
+  </div>
+
+  <div class="stage">
+    <div id="card" role="img" aria-label="Aperçu de l’étiquette">
+      <div class="top">
+        <h2 id="o-title"></h2>
+        <p class="desc" id="o-desc"></p>
+        <h3>Taille</h3>
+        <div class="row" id="o-sizes"></div>
+        <h3>Couleur</h3>
+        <div class="col" id="o-color"></div>
+      </div>
+      <div class="band" id="o-price"></div>
+      <div class="grow"></div>
+      <div class="sig" id="o-sig"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var $ = function(id){return document.getElementById(id)};
+  var selected = "L";
+
+  function list(){
+    return $("f-sizes").value.split(",").map(function(s){return s.trim()}).filter(Boolean);
+  }
+
+  function renderPicker(){
+    var box = $("sizes"); box.innerHTML = "";
+    list().forEach(function(s){
+      var b = document.createElement("button");
+      b.type = "button"; b.textContent = s;
+      b.setAttribute("aria-pressed", s === selected ? "true" : "false");
+      b.addEventListener("click", function(){ selected = s; render(); });
+      box.appendChild(b);
+    });
+  }
+
+  function render(){
+    $("o-title").textContent = $("f-title").value;
+    $("o-desc").textContent = $("f-desc").value;
+    $("o-color").textContent = $("f-color").value;
+    $("o-price").textContent = $("f-price").value;
+    $("o-sig").textContent = $("f-sig").value;
+
+    var row = $("o-sizes"); row.innerHTML = "";
+    list().forEach(function(s){
+      var sp = document.createElement("span");
+      sp.className = "sz" + (s === selected ? " on" : "");
+      sp.textContent = s;
+      row.appendChild(sp);
+    });
+
+    var card = $("card");
+    card.style.background = $("c-bg").value;
+    card.style.color = $("c-ink").value;
+    var band = $("o-price");
+    band.style.background = $("c-band").value;
+    band.style.color = $("c-bg").value;
+
+    renderPicker();
+  }
+
+  ["f-title","f-desc","f-sizes","f-color","f-price","f-sig","c-bg","c-band","c-ink"].forEach(function(id){
+    $(id).addEventListener("input", render);
+  });
+  render();
+})();
+</script>
+</body>
+</html>
